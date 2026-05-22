@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("admin")
+  phone     String?
+  avatar    String?
+  isActive  Boolean  @default(true)
+  lastLogin DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  activityLogs ActivityLog[]
+}
+
+model Student {
+  id             String   @id @default(cuid())
+  name           String
+  mobile         String
+  seatNumber     Int?
+  shiftId        String?
+  joiningDate    DateTime @default(now())
+  paidMonth      String?
+  expiryDate     DateTime?
+  address        String?
+  gender         String?
+  email          String?
+  profilePhoto   String?
+  aadhaarNumber  String?
+  feesStatus     String   @default("Unpaid")
+  amountPaid     Float    @default(0)
+  remainingAmount Float   @default(0)
+  totalFees      Float    @default(0)
+  notes          String?
+  isActive       Boolean  @default(true)
+  qrCode         String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  shift          Shift?   @relation(fields: [shiftId], references: [id])
+  payments       Payment[]
+  attendances    Attendance[]
+  activityLogs   ActivityLog[]
+}
+
+model Shift {
+  id             String   @id @default(cuid())
+  shiftName      String
+  startTime      String
+  endTime        String
+  totalSeats     Int      @default(50)
+  availableSeats Int      @default(50)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  students       Student[]
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  studentId     String
+  amount        Float
+  paymentDate   DateTime @default(now())
+  paymentMonth  String
+  paymentMethod String   @default("Cash")
+  status        String   @default("Completed")
+  receiptNumber String?
+  remarks       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  student       Student  @relation(fields: [studentId], references: [id])
+}
+
+model Attendance {
+  id        String    @id @default(cuid())
+  studentId String
+  date      DateTime  @default(now())
+  checkIn   DateTime?
+  checkOut  DateTime?
+  status    String    @default("Present")
+  shiftId   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  student   Student   @relation(fields: [studentId], references: [id])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  adminId   String?
+  studentId String?
+  action    String
+  module    String
+  details   String?
+  createdAt DateTime @default(now())
+  admin     Admin?   @relation(fields: [adminId], references: [id])
+  student   Student? @relation(fields: [studentId], references: [id])
+}
+
+model Notification {
+  id              String   @id @default(cuid())
+  subject         String
+  templateType    String   @default("custom")
+  channel         String   @default("email")
+  totalRecipients Int      @default(0)
+  sentCount       Int      @default(0)
+  failedCount     Int      @default(0)
+  status          String   @default("pending")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
